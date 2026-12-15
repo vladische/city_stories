@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Городские истории</string>
+    <string name="editor_email" translatable="false">mail@vladische.ru</string>
+    <style name="Theme.CityStories" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#1646AC</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#1646AC</item>
+    </style>
+</resources>
+
