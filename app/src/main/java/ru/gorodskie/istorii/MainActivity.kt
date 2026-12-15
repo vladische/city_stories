@@ -112,7 +112,7 @@ fun CityApp(model: WalkViewModel = viewModel()) {
     }
 }
 
-enum class Screen { MAP, LIST, READ, PICK, PROPOSE, ABOUT }
+enum class Screen { MAP, LIST, READ, PICK, PROPOSE, ABOUT, PRIVACY }
 enum class Deck { OVERVIEW, STORY, AUDIO, MINI }
 
 @Composable
@@ -150,6 +150,7 @@ private fun Walk(data: WalkData, model: WalkViewModel) {
         when (screen) {
             Screen.MAP -> closeDeck()
             Screen.PROPOSE -> screen = Screen.PICK
+            Screen.PRIVACY -> screen = Screen.ABOUT
             else -> screen = Screen.MAP
         }
     }
@@ -203,7 +204,8 @@ private fun Walk(data: WalkData, model: WalkViewModel) {
             Screen.LIST -> StoryList(stories, model, filterSaved, { filterSaved = it }, ::select, ::back)
             Screen.READ -> Article(story, model, audio, ::back, { select(next); screen = Screen.READ })
             Screen.PROPOSE -> Suggestion(CityMap.coordinates(picker.center), model, ::back)
-            Screen.ABOUT -> About(::back)
+            Screen.ABOUT -> About(::back) { screen = Screen.PRIVACY }
+            Screen.PRIVACY -> PrivacyPolicy(::back)
         }
     }
 }

@@ -87,14 +87,16 @@ fun Suggestion(point: GeoPoint, model: WalkViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("САНКТ-ПЕТЕРБУРГ", color = MaterialTheme.colorScheme.primary, fontFamily = Oswald, fontSize = 21.sp)
         Text(point.label())
+        Text("Историю можно предложить вместе со взрослым. Не указывайте домашний адрес, школу, телефон и другие личные данные. Отметьте место события.",
+            fontSize = 14.sp, lineHeight = 20.sp)
         OutlinedTextField(model.draftTitle, { model.draftTitle = it.take(100) },
             Modifier.fillMaxWidth(), singleLine = true, label = { Text("Название места") })
         OutlinedTextField(model.draftNote, { model.draftNote = it.take(1000) },
             Modifier.fillMaxWidth(), minLines = 4, maxLines = 8, label = { Text("Что здесь произошло?") })
         OutlinedTextField(model.draftSource, { model.draftSource = it.take(300) },
             Modifier.fillMaxWidth(), label = { Text("Источник, если есть") })
-        Text("Редакция проверит историю перед публикацией. Почтовое приложение откроет черновик для " +
-            email + ". После отправки редакция увидит ваш адрес и текст письма.",
+        Text("Почта откроет черновик с текстом и координатами для " +
+            email + ". Только после отправки редакция получит письмо и ваш адрес. Редактор проверит историю перед публикацией.",
             fontSize = 14.sp, lineHeight = 20.sp)
         SignalButton("Открыть почту", {
             composeMail(context, email, "Предложение места — " + title, body)
@@ -109,11 +111,14 @@ fun Suggestion(point: GeoPoint, model: WalkViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-fun About(onBack: () -> Unit) {
+fun About(onBack: () -> Unit, onPrivacy: () -> Unit) {
     PageBar("О прогулке", onBack)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("ОТ ДВОРЦОВОЙ ДО ИСААКИЕВСКОЙ", fontFamily = Oswald, fontSize = 28.sp, lineHeight = 34.sp)
+        OutlinedButton(onClick = onPrivacy, shape = Corner, modifier = Modifier.fillMaxWidth()) {
+            Text("Политика конфиденциальности", fontFamily = Golos)
+        }
         Text("Нажмите на номер истории или откройте список слева вверху. Кнопка «Город» отдаляет карту, а «Все» возвращает к пяти историям. Лупа открывает поиск по Петербургу.")
         Text("Чтобы предложить точку, задержите палец на карте или нажмите «Предложить». Найдите улицу или станцию метро и подвиньте карту так, чтобы метка оказалась точно над нужным местом.")
         Text("Карта Петербурга, поиск и пять историй работают без сети. Сведения о домах и улицах могут быть неполными. Ссылки на фотографии и источники открываются в браузере.")
@@ -127,5 +132,28 @@ fun About(onBack: () -> Unit) {
         WebLink("Данные Петербурга · OSMLab · 14.12.2026", "https://www.osmlab.ru/")
         Text("Шрифты Golos Text и Oswald распространяются по лицензии SIL Open Font License 1.1.", fontSize = 14.sp)
         WebLink("Лицензия шрифтов", "https://openfontlicense.org/open-font-license-official-text/")
+    }
+}
+
+@Composable
+fun PrivacyPolicy(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val blocks = remember(context) {
+        context.assets.open("privacy.txt").bufferedReader().use { reader ->
+            reader.readText().trim().replace("\r\n", "\n").split("\n\n")
+        }
+    }
+    PageBar("Политика конфиденциальности", onBack)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Городские истории · " + blocks.first(), fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        blocks.drop(1).forEach { section ->
+            Text(section.substringBefore('\n'), fontFamily = Oswald, fontSize = 23.sp,
+                lineHeight = 29.sp, color = MaterialTheme.colorScheme.primary)
+            section.substringAfter('\n').lines().forEach { paragraph ->
+                Text(paragraph, fontSize = 16.sp, lineHeight = 24.sp)
+            }
+        }
     }
 }

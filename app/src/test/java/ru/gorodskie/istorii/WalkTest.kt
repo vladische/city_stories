@@ -169,6 +169,20 @@ class WalkTest {
         ui.onNodeWithText("Нажмите на сердце", substring = true).assertIsDisplayed()
     }
 
+    @Test fun privacyIsReadableOfflineAndBackReturnsToAbout() {
+        awaitMap()
+        ui.onNodeWithText("СПб").performClick()
+        ui.onNodeWithText("Политика конфиденциальности").performClick()
+        ui.onNodeWithText("О приложении").assertIsDisplayed()
+        capture("privacy")
+        ui.onNodeWithText("90 дней после рассмотрения", substring = true)
+            .performScrollTo().assertIsDisplayed()
+        ui.onNodeWithContentDescription("Назад").performClick()
+        ui.onNodeWithText("О прогулке").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Назад").performClick()
+        ui.onNodeWithText("Читать").assertIsDisplayed()
+    }
+
     @Test fun audioControlsCollapseAndClose() {
         awaitMap()
         ui.onNodeWithText("Слушать").assertIsEnabled().performClick()
